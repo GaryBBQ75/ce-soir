@@ -12,3 +12,5 @@ Une mise à jour du site arrive dans l'app sans repasser par Google.
 
 Pour que la barre d'adresse disparaisse, `https://garybbq75.github.io/.well-known/assetlinks.json` doit contenir
 l'empreinte de la clé de signature du Play Store (Play Console > Intégrité de l'application) et celle de la clé d'envoi.
+
+La clé d'envoi est aussi rangée sur le Drive de Gary, dossier « Mimo TV - clé Android ».
