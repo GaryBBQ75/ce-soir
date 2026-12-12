@@ -12,7 +12,7 @@ import { KindFilter, matchesFilter } from './components/KindFilter';
 import { ChannelSheet } from './components/ChannelSheet';
 import { CsaBadge, RatingPill } from './components/Badges';
 import { assetUrl, dayLabel, defaultWhen, durationLabel, hhmm, isOn, loadTonight, nextAirings, refTime, stopOf, todayLabel, type When } from './utils';
-import { FavoritesSheet } from './components/FavoritesSheet';
+import { MyChannels } from './components/MyChannels';
 import { schedulePushSync } from './push';
 import { popularTonight, shareLike } from './social';
 import { DuoSheet } from './components/DuoSheet';
@@ -334,14 +334,16 @@ export default function App() {
         <button
           className={`icon-btn ${profile.scope === 'favorites' ? 'is-on' : ''}`}
           aria-pressed={profile.scope === 'favorites'}
-          aria-label="Mes chaînes favorites"
+          aria-label="Mes chaînes"
           onClick={() => setFavSheet(true)}
         >
-          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill={profile.scope === 'favorites' ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
-            <path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" />
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <rect x="3" y="7" width="18" height="13" rx="2.5" />
+            <path d="M8.5 3l3.5 4 3.5-4" />
+            {profile.scope === 'favorites' && <path d="M12 10.6l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z" fill="currentColor" strokeWidth="1" />}
           </svg>
         </button>
-        <button className={`icon-btn ${account?.avatar ? 'icon-btn--avatar' : ''}`} aria-label="Mes chaînes et réglages" onClick={() => setSettings(true)}>
+        <button className={`icon-btn ${account?.avatar ? 'icon-btn--avatar' : ''}`} aria-label="Réglages" onClick={() => setSettings(true)}>
           {account?.avatar ? <img src={account.avatar} alt="" referrerPolicy="no-referrer" /> : (
           <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12" />
@@ -414,7 +416,7 @@ export default function App() {
           {ranked.length === 0 && (
             <div className="notice">
               <p>Rien de ce type sur tes chaînes à ce moment-là.</p>
-              <button className="link" onClick={() => setSettings(true)}>Ajouter des chaînes</button>
+              <button className="link" onClick={() => setFavSheet(true)}>Ajouter des chaînes</button>
             </div>
           )}
 
@@ -581,7 +583,7 @@ export default function App() {
       )}
 
       {favSheet && tonight && (
-        <FavoritesSheet profile={profile} channels={tonight.channels} onChange={update} onClose={() => setFavSheet(false)} />
+        <MyChannels profile={profile} channels={tonight.channels} onChange={update} onClose={() => setFavSheet(false)} />
       )}
 
       {channelId && channelById.get(channelId) && (
@@ -639,7 +641,6 @@ export default function App() {
       {settings && tonight && (
         <Settings
           profile={profile}
-          channels={tonight.channels ?? []}
           onChange={update}
           onClose={() => setSettings(false)}
           account={account}

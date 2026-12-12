@@ -539,3 +539,11 @@ button.airing { cursor: pointer; }
 .ctile { padding-top: 22px; }
 .ctile__num { top: 5px; left: 8px; }
 .ctile.is-on::after { top: 4px; right: 8px; }
+
+/* Mes chaînes : tuile = bouton principal + étoile */
+.ctile { padding: 0; }
+.ctile__main { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; padding: 22px 4px 8px; border: 0; background: none; color: inherit; cursor: pointer; font: inherit; }
+.ctile.is-on::after { content: none; }
+.ctile__fav { position: absolute; top: 0; right: 0; width: 30px; height: 26px; border: 0; background: none; color: var(--muted); font-size: 15px; line-height: 1; cursor: pointer; padding: 0; }
+.ctile__fav.is-on { color: var(--accent); }
+.ctile:not(.is-on) .ctile__fav { opacity: 0.5; }
