@@ -2,6 +2,7 @@ import { BOUQUETS, type Bouquet, type Channel } from '../types';
 import { channelReceived as channelOn, topTraits, type Profile } from '../profile';
 import { useState } from 'react';
 import { Sheet } from './Sheet';
+import { ChannelLogo } from './ChannelLogo';
 import { askPermission, notificationsSupported } from '../notify';
 import type { Account, Provider } from '../account';
 
@@ -18,18 +19,22 @@ interface Props {
   onDeleteAccount: () => void;
 }
 
+/** Numéros de la TNT (Arcom, depuis le 6 juin 2025) */
+const TNT_NUM: Record<string, number> = {
+  'TF1.fr': 1, 'France2.fr': 2, 'France3.fr': 3, 'France4.fr': 4, 'France5.fr': 5, 'M6.fr': 6, 'Arte.fr': 7,
+  'LaChaineParlementaire.fr': 8, 'W9.fr': 9, 'TMC.fr': 10, 'NT1.fr': 11, 'Gulli.fr': 12, 'BFMTV.fr': 13,
+  'CNews.fr': 14, 'LCI.fr': 15, 'FranceInfo.fr': 16, 'CStar.fr': 17, 'T18.fr': 18, 'NOVO19.fr': 19,
+  'TF1SeriesFilms.fr': 20, 'LEquipe21.fr': 21, '6ter.fr': 22, 'Numero23.fr': 23, 'RMCDecouverte.fr': 24, 'Cherie25.fr': 25,
+};
+
 export function Settings({ profile, channels, onChange, onClose, account, providers, signingIn, onSignIn, onSignOut, onDeleteAccount }: Props) {
   const [resetArmed, setResetArmed] = useState(false);
   const [deleteArmed, setDeleteArmed] = useState(false);
   const [denied, setDenied] = useState(false);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  const [query, setQuery] = useState('');
   const tastes = topTraits(profile, 8);
   const [signOutArmed, setSignOutArmed] = useState(false);
-
-  const toggleBouquet = (b: Bouquet) => {
-    const on = profile.bouquets.includes(b);
-    onChange({ ...profile, bouquets: on ? profile.bouquets.filter((x) => x !== b) : [...profile.bouquets, b] });
-  };
 
   const toggleChannel = (c: Channel) => {
     const on = channelOn(profile, c.id, c.bouquet);
@@ -44,6 +49,35 @@ export function Settings({ profile, channels, onChange, onClose, account, provid
     }
     onChange({ ...profile, excluded, added });
   };
+
+  /** Tout un groupe d'un coup : on passe par le bouquet et on efface les exceptions. */
+  const setGroup = (b: Bouquet, list: Channel[], on: boolean) => {
+    const excluded = { ...profile.excluded };
+    const added = { ...profile.added };
+    list.forEach((c) => {
+      delete excluded[c.id];
+      delete added[c.id];
+    });
+    const bouquets = on ? [...new Set([...profile.bouquets, b])] : profile.bouquets.filter((x) => x !== b);
+    onChange({ ...profile, bouquets, excluded, added });
+  };
+
+  const tile = (c: Channel, num?: number) => {
+    const on = channelOn(profile, c.id, c.bouquet);
+    return (
+      <button key={c.id} className={`ctile ${on ? 'is-on' : ''}`} aria-pressed={on} onClick={() => toggleChannel(c)} title={c.name}>
+        {num !== undefined && <span className="ctile__num">{num}</span>}
+        <ChannelLogo channel={c} fallback={c.name} size="md" />
+        <span className="ctile__name">{c.name}</span>
+      </button>
+    );
+  };
+
+  const tnt = channels.filter((c) => c.bouquet === 'tnt').sort((a, b) => (TNT_NUM[a.id] ?? 99) - (TNT_NUM[b.id] ?? 99));
+  const tntCount = tnt.filter((c) => channelOn(profile, c.id, c.bouquet)).length;
+  const norm = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const q = norm(query.trim());
+  const found = q ? channels.filter((c) => c.bouquet !== 'tnt' && norm(c.name).includes(q)) : [];
 
   return (
     <Sheet label="Réglages" onClose={onClose}>
@@ -83,43 +117,66 @@ export function Settings({ profile, channels, onChange, onClose, account, provid
         </section>
         )}
         <h3 className="eyebrow">Mes chaînes</h3>
-        <p className="muted small">Active un bouquet ou un thème entier, ou choisis tes chaînes une par une.</p>
+        <p className="muted small">Touche un logo pour l'ajouter ou le retirer. Seules les chaînes allumées sont proposées.</p>
 
-        {BOUQUETS.map((b) => {
-          const list = channels.filter((c) => c.bouquet === b.id);
-          const bouquetOn = profile.bouquets.includes(b.id);
-          const count = list.filter((c) => channelOn(profile, c.id, c.bouquet)).length;
-          if (list.length === 0) return null;
-          const open = bouquetOn || count > 0 || expanded[b.id];
-          return (
-            <section key={b.id} className="group">
-              <label className="switch-row">
-                <span className="stack-xs">
-                  <strong>{b.label}</strong>
-                  <span className="muted small">{count > 0 ? `${count} / ${list.length} chaînes` : b.hint}</span>
-                </span>
-                <input type="checkbox" className="switch" checked={bouquetOn} onChange={() => toggleBouquet(b.id)} />
-              </label>
-              {!open && (
-                <button className="link" onClick={() => setExpanded({ ...expanded, [b.id]: true })}>
-                  Choisir des chaînes une par une ({list.length})
-                </button>
-              )}
-              {open && (
-              <div className="chips">
-                {list.map((c) => {
-                  const on = channelOn(profile, c.id, c.bouquet);
-                  return (
-                    <button key={c.id} className={`chip ${on ? 'is-on' : ''}`} aria-pressed={on} onClick={() => toggleChannel(c)}>
-                      {c.name}
+        <section className="group">
+          <div className="group__head">
+            <span className="stack-xs">
+              <strong>TNT gratuite</strong>
+              <span className="muted small">{tntCount} / {tnt.length} chaînes, dans l'ordre de ta télécommande</span>
+            </span>
+            <button className="link" onClick={() => setGroup('tnt', tnt, tntCount < tnt.length)}>
+              {tntCount < tnt.length ? 'Tout' : 'Aucune'}
+            </button>
+          </div>
+          <div className="ctiles">{tnt.map((c) => tile(c, TNT_NUM[c.id]))}</div>
+        </section>
+
+        <section className="group">
+          <span className="stack-xs">
+            <strong>Box et abonnements</strong>
+            <span className="muted small">Canal+, Free, SFR, Orange, Bouygues… Ajoute seulement ce que tu reçois.</span>
+          </span>
+          <label className="search">
+            <span aria-hidden>⌕</span>
+            <input type="search" placeholder="Chercher une chaîne (ex. Ciné+, beIN, Disney)" value={query} onChange={(e) => setQuery(e.target.value)} />
+          </label>
+          {q ? (
+            found.length ? <div className="ctiles">{found.slice(0, 24).map((c) => tile(c))}</div> : <p className="muted small">Aucune chaîne trouvée.</p>
+          ) : (
+            <div className="themes">
+              {BOUQUETS.filter((b) => b.id !== 'tnt').map((b) => {
+                const list = channels.filter((c) => c.bouquet === b.id);
+                if (list.length === 0) return null;
+                const count = list.filter((c) => channelOn(profile, c.id, c.bouquet)).length;
+                const open = !!expanded[b.id];
+                return (
+                  <div key={b.id} className={`theme ${open ? 'is-open' : ''}`}>
+                    <button className="theme__row" aria-expanded={open} onClick={() => setExpanded({ ...expanded, [b.id]: !open })}>
+                      <span className="theme__logos" aria-hidden>
+                        {list.slice(0, 3).map((c) => <ChannelLogo key={c.id} channel={c} fallback={c.name} size="xs" />)}
+                      </span>
+                      <span className="stack-xs theme__txt">
+                        <strong>{b.label}</strong>
+                        <span className="muted small">{count > 0 ? `${count} ajoutée${count > 1 ? 's' : ''} sur ${list.length}` : `${list.length} chaînes`}</span>
+                      </span>
+                      <span className={`theme__chev ${count > 0 ? 'is-on' : ''}`} aria-hidden>{open ? '−' : '+'}</span>
                     </button>
-                  );
-                })}
-              </div>
-              )}
-            </section>
-          );
-        })}
+                    {open && (
+                      <>
+                        <div className="theme__actions">
+                          <button className="link" onClick={() => setGroup(b.id, list, true)}>Tout ajouter</button>
+                          {count > 0 && <button className="link muted" onClick={() => setGroup(b.id, list, false)}>Tout retirer</button>}
+                        </div>
+                        <div className="ctiles">{list.map((c) => tile(c))}</div>
+                      </>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
 
         <section className="group">
           <strong>Rappels</strong>
