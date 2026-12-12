@@ -1,6 +1,6 @@
 Adresse du site : garybbq75.github.io
-Version : 1.0.3 (code 3)
-Signature : false
+Version : 1.0.7 (code 7)
+Signature : true
 Kit Android : /usr/local/lib/android/sdk
 /usr/local/lib/android/sdk/build-tools: 34.0.0 35.0.0 35.0.1 36.0.0 36.1.0 37.0.0  /usr/local/lib/android/sdk/platforms: android-34 android-34-ext10 android-34-ext11 android-34-ext12 android-34-ext8 android-35 android-35-ext14 android-35-ext15 android-36 android-36-ext18 android-36-ext19 android-36.1 android-37.0 android-37.1 android-37.2 android-37.2-beta1 android-37.2-beta2 android-37.2-beta3 
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.13/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
@@ -12,44 +12,45 @@ Daemon will be stopped at the end of the build
 > Task :app:generateReleaseResources
 > Task :app:createReleaseCompatibleScreenManifests
 > Task :app:extractDeepLinksRelease
-> Task :app:processReleaseMainManifest
 > Task :app:mergeReleaseResources
+> Task :app:processReleaseMainManifest
 > Task :app:processReleaseManifest
 > Task :app:processApplicationManifestReleaseForBundle
 > Task :app:checkReleaseAarMetadata
 > Task :app:packageReleaseResources
-> Task :app:parseReleaseLocalResources
 > Task :app:extractReleaseVersionControlInfo
-> Task :app:javaPreCompileRelease
+> Task :app:parseReleaseLocalResources
 > Task :app:desugarReleaseFileDependencies
 > Task :app:processReleaseManifestForPackage
+> Task :app:javaPreCompileRelease
 > Task :app:checkReleaseDuplicateClasses
 > Task :app:mergeReleaseStartupProfile
+> Task :app:processReleaseResources
+> Task :app:compileReleaseJavaWithJavac NO-SOURCE
+> Task :app:dexBuilderRelease
 > Task :app:mergeReleaseShaders
 > Task :app:compileReleaseShaders NO-SOURCE
 > Task :app:generateReleaseAssets UP-TO-DATE
+> Task :app:bundleReleaseResources
 > Task :app:mergeReleaseAssets
 > Task :app:processReleaseJavaRes NO-SOURCE
+> Task :app:mergeReleaseGlobalSynthetics
 > Task :app:mergeReleaseJniLibFolders
 > Task :app:mergeReleaseNativeLibs NO-SOURCE
 > Task :app:stripReleaseDebugSymbols NO-SOURCE
-> Task :app:processReleaseResources
 > Task :app:writeReleaseAppMetadata
-> Task :app:compileReleaseJavaWithJavac NO-SOURCE
-> Task :app:bundleReleaseResources
-> Task :app:mergeReleaseJavaResource
-> Task :app:dexBuilderRelease
-> Task :app:mergeReleaseGlobalSynthetics
 > Task :app:mergeReleaseArtProfile
 > Task :app:collectReleaseDependencies
 > Task :app:configureReleaseDependencies
 > Task :app:extractReleaseNativeSymbolTables NO-SOURCE
-> Task :app:mergeReleaseNativeDebugMetadata NO-SOURCE
+> Task :app:validateSigningRelease
 > Task :app:parseReleaseIntegrityConfig
+> Task :app:mergeReleaseNativeDebugMetadata NO-SOURCE
 > Task :app:compressReleaseAssets
 > Task :app:sdkReleaseDependencyData
-> Task :app:writeReleaseSigningConfigVersions
 > Task :app:optimizeReleaseResources
+> Task :app:writeReleaseSigningConfigVersions
+> Task :app:mergeReleaseJavaResource
 > Task :app:mergeExtDexRelease
 > Task :app:mergeDexRelease
 > Task :app:buildReleasePreBundle
@@ -62,7 +63,7 @@ Daemon will be stopped at the end of the build
 > Task :app:produceReleaseBundleIdeListingFile
 > Task :app:createReleaseBundleListingFileRedirect
 > Task :app:bundleRelease
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1797082593619.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1797084725497.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/mimo-tv/mimo-tv/android/build/reports/problems/problems-report.html
 
@@ -72,18 +73,18 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/8.13/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 18s
-45 actionable tasks: 45 executed
+BUILD SUCCESSFUL in 44s
+46 actionable tasks: 46 executed
 
 ===== Étapes =====
-java=success gradle=success cle=success (signature false) fabrication=success
+java=success gradle=success cle=success (signature true) fabrication=success
 
 ===== Fichiers produits =====
--rw-r--r-- 1 runner runner 3573090 Dec 12 13:36 android/app/build/outputs/bundle/release/app-release.aab
--rw-r--r-- 1 runner runner 3720957 Dec 12 13:36 android/app/build/outputs/apk/release/app-release-unsigned.apk
+-rw-r--r-- 1 runner runner 3601346 Dec 12 14:12 android/app/build/outputs/bundle/release/app-release.aab
+-rw-r--r-- 1 runner runner 3729149 Dec 12 14:12 android/app/build/outputs/apk/release/app-release.apk
 
 ===== Contenu de l'APK =====
-package: name='com.garylegrill.mimotv' versionCode='3' versionName='1.0.3' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+package: name='com.garylegrill.mimotv' versionCode='7' versionName='1.0.7' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
 minSdkVersion:'24'
 targetSdkVersion:'36'
 uses-permission: name='android.permission.POST_NOTIFICATIONS'
@@ -108,3 +109,7 @@ other-services
 supports-screens: 'small' 'normal' 'large' 'xlarge'
 supports-any-density: 'true'
 locales: '--_--' 'af' 'am' 'ar' 'as' 'az' 'be' 'bg' 'bn' 'bs' 'ca' 'cs' 'da' 'de' 'el' 'en-AU' 'en-CA' 'en-GB' 'en-IN' 'en-XC' 'es' 'es-US' 'et' 'eu' 'fa' 'fi' 'fr' 'fr-CA' 'gl' 'gu' 'hi' 'hr' 'hu' 'hy' 'in' 'is' 'it' 'iw' 'ja' 'ka' 'kk' 'km' 'kn' 'ko' 'ky' 'lo' 'lt' 'lv' 'mk' 'ml' 'mn' 'mr' 'ms' 'my' 'nb' 'ne' 'nl' 'or' 'pa' 'pl' 'pt' 'pt-BR' 'pt-PT' 'ro' 'ru' 'si' 'sk' 'sl' 'sq' 'sr' 'sr-Latn' 'sv' 'sw' 'ta' 'te' 'th' 'tl' 'tr' 'uk' 'ur' 'uz' 'vi' 'zh-CN' 'zh-HK' 'zh-TW' 'zu'
+
+===== Empreinte de la clé d'envoi (publique, sert au fichier assetlinks.json) =====
+Valid from: Sat Dec 12 13:42:37 UTC 2026 until: Wed Apr 29 13:42:37 UTC 2054
+	 SHA256: BB:5D:6F:51:46:9F:6F:4E:CF:96:90:A0:82:9C:38:C8:F4:A7:79:27:C9:3D:05:51:A9:64:12:6C:F5:D4:66:29
