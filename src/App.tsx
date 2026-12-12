@@ -259,7 +259,7 @@ export default function App() {
         {tab === 'pourtoi' ? (
           <div>
             <span className="muted small">{todayLabel()}</span>
-            <h1 className="title title--xl">Ce soir</h1>
+            <h1 className="title title--xl">Mimo TV</h1>
           </div>
         ) : searching ? (
           <label className="search search--inline">
