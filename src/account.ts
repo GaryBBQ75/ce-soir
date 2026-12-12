@@ -33,16 +33,45 @@ export function currentAccount(): Account | null {
 /** Adresse de retour après Google : la page de l'app elle-même (déclarée dans la console Google). */
 const redirectURL = () => `${location.origin}${import.meta.env.BASE_URL}`;
 
+/** App Android (TWA) ou app installée : la fenêtre surgissante n'y revient pas, on passe par une redirection. */
+function needsRedirect() {
+  try {
+    if (/[?&]app=android/.test(location.search) || localStorage.getItem('mimo.android') === '1') return true;
+    return matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true;
+  } catch {
+    return false;
+  }
+}
+
+async function afterAuth(res: { record: { id: string; name?: unknown }; meta?: unknown }) {
+  const meta = (res.meta ?? {}) as { name?: string; avatarURL?: string };
+  try {
+    if (meta.avatarURL) localStorage.setItem(AVATAR_KEY, meta.avatarURL);
+  } catch {
+    /* rien */
+  }
+  if (!res.record.name && meta.name) {
+    await pb.collection('users').update(res.record.id, { name: meta.name }).catch(() => {});
+    await pb.collection('users').authRefresh().catch(() => {});
+  }
+  return currentAccount();
+}
+
 /**
- * Connexion par redirection (et non par fenêtre surgissante) : fonctionne dans l'app Android,
- * sur iPhone en raccourci d'écran d'accueil et dans tous les navigateurs.
+ * Navigateur classique : fenêtre Google surgissante (renvoie le compte).
+ * App Android ou installée : redirection vers Google puis retour sur l'app (renvoie null, finishSignIn termine).
  */
-export async function startSignIn(provider: Provider) {
+export async function startSignIn(provider: Provider): Promise<Account | null> {
+  if (!needsRedirect()) {
+    const res = await pb.collection('users').authWithOAuth2({ provider });
+    return afterAuth(res);
+  }
   const methods = await pb.collection('users').listAuthMethods();
   const p = methods.oauth2?.providers.find((x) => x.name === provider);
   if (!p) throw new Error('fournisseur indisponible');
   localStorage.setItem(OAUTH_KEY, JSON.stringify({ provider, state: p.state, codeVerifier: p.codeVerifier, at: Date.now() }));
   location.href = p.authURL + encodeURIComponent(redirectURL());
+  return null;
 }
 
 /** Au retour de Google (?code=…&state=…) : termine la connexion. Renvoie null s'il n'y a rien à faire. */
@@ -60,11 +89,7 @@ export async function finishSignIn(): Promise<Account | null> {
   history.replaceState(null, '', location.pathname);
   if (!code || !saved || saved.state !== q.get('state') || Date.now() - saved.at > 15 * 60_000) throw new Error('connexion annulée');
   const res = await pb.collection('users').authWithOAuth2Code(saved.provider, code, saved.codeVerifier, redirectURL());
-  const meta = (res.meta ?? {}) as { name?: string; avatarURL?: string };
-  if (meta.avatarURL) localStorage.setItem(AVATAR_KEY, meta.avatarURL);
-  if (!res.record.name && meta.name) await pb.collection('users').update(res.record.id, { name: meta.name }).catch(() => {});
-  if (!res.record.name && meta.name) await pb.collection('users').authRefresh().catch(() => {});
-  return currentAccount();
+  return afterAuth(res);
 }
 
 export function signOut() {

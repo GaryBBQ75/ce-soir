@@ -130,7 +130,12 @@ export default function App() {
   const signIn = async (prov: Provider) => {
     setSigningIn(true);
     try {
-      await startSignIn(prov); // la page part chez Google, puis revient
+      const a = await startSignIn(prov); // null : la page part chez Google, puis revient
+      if (a) {
+        setAccount(a);
+        setSigningIn(false);
+        flash(`Bienvenue ${a.name.split(' ')[0]} : tes goûts te suivent partout`);
+      }
     } catch {
       setSigningIn(false);
       flash('Connexion impossible pour le moment');
