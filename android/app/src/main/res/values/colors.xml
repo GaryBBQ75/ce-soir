@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Mêmes fonds que l'app web (clair et sombre). -->
+    <color name="barLight">#0E0E10</color>
+    <color name="barDark">#0E0E10</color>
+    <color name="splashBackground">#0E0E10</color>
+</resources>

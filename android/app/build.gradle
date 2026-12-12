@@ -1,0 +1,78 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Tout ce qui peut changer est ici.
+def twa = [
+    applicationId : 'com.garylegrill.mimotv',
+    // Adresse du site que l'app ouvre. Changeable à la fabrication : -PtwaHost=mon-domaine.fr
+    hostName      : (project.findProperty('twaHost') ?: 'garybbq75.github.io').toString(),
+    // Chemin de l'app sur le site (vide si l'app est à la racine d'un domaine à elle)
+    path          : (project.findProperty('twaPath') ?: '/ce-soir').toString(),
+    name          : 'Mimo TV',
+    versionCode   : (project.findProperty('twaVersionCode') ?: '1').toString().toInteger(),
+    versionName   : (project.findProperty('twaVersionName') ?: '1.0.0').toString(),
+]
+
+android {
+    namespace twa.applicationId
+    compileSdk 36
+
+    defaultConfig {
+        applicationId twa.applicationId
+        minSdk 24
+        targetSdk 36
+        versionCode twa.versionCode
+        versionName twa.versionName
+
+        resValue "string", "appName", twa.name
+        resValue "string", "hostName", twa.hostName
+        resValue "string", "pathPrefix", twa.path + "/"
+        // L'app s'annonce au site par « ?app=android »
+        resValue "string", "launchUrl", "https://" + twa.hostName + twa.path + "/?app=android"
+        resValue "string", "siteUrl", "https://" + twa.hostName + twa.path + "/"
+        resValue "string", "webManifestUrl", "https://" + twa.hostName + twa.path + "/manifest.webmanifest"
+        resValue "string", "providerAuthority", twa.applicationId + ".fileprovider"
+        // Lien de confiance entre l'app et le site : c'est ce qui retire la barre d'adresse
+        // (le site doit publier le fichier /.well-known/assetlinks.json correspondant).
+        resValue "string", "assetStatements",
+                '[{ \\"relation\\": [\\"delegate_permission/common.handle_all_urls\\"],' +
+                        ' \\"target\\": {\\"namespace\\": \\"web\\", \\"site\\": \\"https://' + twa.hostName + '\\"}}]'
+    }
+
+    signingConfigs {
+        release {
+            // La clé de signature vient des secrets GitHub, jamais du dépôt.
+            def ks = System.getenv("KEYSTORE_FILE")
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv("KEYSTORE_PASSWORD")
+                keyAlias System.getenv("KEY_ALIAS")
+                keyPassword System.getenv("KEY_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (System.getenv("KEYSTORE_FILE")) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.6.2'
+}

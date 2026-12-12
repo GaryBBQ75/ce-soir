@@ -1,0 +1,132 @@
+# Fabrique Mimo TV pour Android (dossier android/) : le fichier .aab pour le Play Store et un .apk pour l'essayer
+# sur un téléphone. Signé avec la même clé que les versions précédentes (secrets ANDROID_* de ce dépôt).
+# Les fichiers et le journal de fabrication arrivent dans « Releases ».
+name: Mimo TV Android
+
+on:
+  push:
+    branches: [main]
+    paths: ["android/**", ".github/workflows/android.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Numéro de version
+        run: |
+          echo "VERSION_CODE=$GITHUB_RUN_NUMBER" >> "$GITHUB_ENV"
+          echo "VERSION_NAME=1.0.$GITHUB_RUN_NUMBER" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-java@v4
+        id: java
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      # Le kit Android est déjà installé sur les machines de GitHub (variable ANDROID_HOME).
+      - uses: gradle/actions/setup-gradle@v4
+        id: gradle
+        with:
+          gradle-version: "8.13"
+
+      - name: Clé de signature
+        id: key
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KS" ]; then
+            echo "$KS" | base64 -d > "$RUNNER_TEMP/release.keystore"
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Secrets de signature absents : le paquet ne sera pas signé."
+          fi
+
+      - name: Fabriquer (.aab pour le Play Store, .apk pour essai)
+        id: build
+        working-directory: android
+        env:
+          KEYSTORE_FILE: ${{ steps.key.outputs.ok == 'true' && format('{0}/release.keystore', runner.temp) || '' }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -o pipefail
+          HOST=$(tr -d ' \n\r' < host.txt)
+          APPPATH=$(tr -d ' \n\r' < path.txt)
+          {
+            echo "Adresse du site : $HOST"
+            echo "Version : $VERSION_NAME (code $VERSION_CODE)"
+            echo "Signature : ${{ steps.key.outputs.ok }}"
+            echo "Kit Android : $ANDROID_HOME"; ls "$ANDROID_HOME/platforms" "$ANDROID_HOME/build-tools" 2>&1 | tr '\n' ' '; echo
+            gradle --no-daemon --stacktrace -PtwaHost="$HOST" -PtwaPath="$APPPATH" -PtwaVersionCode="$VERSION_CODE" -PtwaVersionName="$VERSION_NAME" bundleRelease assembleRelease
+          } 2>&1 | tee "$GITHUB_WORKSPACE/journal.txt"
+
+      - name: Contrôles (contenu du paquet, empreinte de la clé)
+        if: always()
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          touch journal.txt
+          {
+            echo; echo "===== Étapes ====="
+            echo "java=${{ steps.java.outcome }} gradle=${{ steps.gradle.outcome }} cle=${{ steps.key.outcome }} (signature ${{ steps.key.outputs.ok }}) fabrication=${{ steps.build.outcome }}"
+            echo; echo "===== Fichiers produits ====="
+            find android/app/build/outputs -type f \( -name "*.aab" -o -name "*.apk" \) -exec ls -la {} \; 2>/dev/null || true
+            APK=$(find android/app/build/outputs/apk -name "*.apk" 2>/dev/null | head -1)
+            AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 2>/dev/null | tail -1)
+            if [ -n "$APK" ] && [ -n "$AAPT" ]; then echo; echo "===== Contenu de l'APK ====="; "$AAPT" dump badging "$APK" | grep -v "application-label-" | head -25 || true; fi
+            if [ -f "$RUNNER_TEMP/release.keystore" ]; then
+              echo; echo "===== Empreinte de la clé d'envoi (publique, sert au fichier assetlinks.json) ====="
+              keytool -list -v -keystore "$RUNNER_TEMP/release.keystore" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" 2>/dev/null | grep -E "SHA256|Valid|valable" || echo "empreinte illisible"
+            fi
+          } >> journal.txt 2>&1
+          mkdir -p sortie
+          cp journal.txt sortie/journal.txt
+          cp android/app/build/outputs/bundle/release/*.aab sortie/MimoTV.aab 2>/dev/null || true
+          APK=$(find android/app/build/outputs/apk/release -name "*.apk" 2>/dev/null | head -1)
+          [ -n "$APK" ] && cp "$APK" sortie/MimoTV.apk || true
+          ls -la sortie
+          # Résumé lisible directement dans la page de la release : les étapes, puis la fin du journal.
+          {
+            echo "MimoTV.aab : à envoyer sur le Play Store. MimoTV.apk : pour l'installer directement sur un téléphone Android."
+            echo
+            echo '```'
+            grep -n -i -E "error|FAILED|What went wrong|Could not|exception" journal.txt | head -60 || true
+            echo "-----"
+            tail -c 30000 journal.txt
+            echo '```'
+          } > sortie/resume.md
+
+      # Copie des fichiers dans une branche à part (android-builds), pour pouvoir les contrôler et les envoyer au Play Store.
+      - name: Copie pour contrôle
+        if: steps.build.outcome == 'success'
+        run: |
+          set -e
+          cd "$RUNNER_TEMP" && rm -rf b && mkdir b && cd b && git init -q
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          if git fetch -q --depth 1 origin android-builds 2>/dev/null; then git checkout -q -b android-builds FETCH_HEAD; else git checkout -q --orphan android-builds; fi
+          rm -f MimoTV.aab MimoTV.apk journal.txt
+          cp "$GITHUB_WORKSPACE/sortie/MimoTV.aab" "$GITHUB_WORKSPACE/sortie/MimoTV.apk" "$GITHUB_WORKSPACE/sortie/journal.txt" .
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Mimo TV Android $VERSION_NAME (code $VERSION_CODE)"
+          git push -q origin android-builds
+
+      - uses: softprops/action-gh-release@v2
+        if: always()
+        with:
+          tag_name: android-${{ github.run_number }}
+          name: Mimo TV Android ${{ env.VERSION_NAME }} (code ${{ env.VERSION_CODE }})
+          body_path: sortie/resume.md
+          files: |
+            sortie/MimoTV.aab
+            sortie/MimoTV.apk
+            sortie/journal.txt
