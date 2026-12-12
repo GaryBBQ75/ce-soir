@@ -115,7 +115,7 @@ async function fetchXml(url) {
  * Type de programme à partir des catégories XMLTV.
  * null = on ignore (journal, météo, jeunesse, téléachat…).
  */
-function kindOf(categories) {
+function kindOf(categories, title = '') {
   const c = categories.join(' | ').toLowerCase();
   if (/ind[ée]termin|fin des programmes/.test(c)) return null;
   if (/jeunesse|dessin anim|enfant|kids|cartoon/.test(c)) return 'jeunesse';
@@ -123,10 +123,14 @@ function kindOf(categories) {
   if (/journal|information|actualit|d[ée]bat|politique|bulletin|\binfo\b/.test(c)) return 'info';
   if (/m[ée]t[ée]o|loterie|t[ée]l[ée]achat|religi|programme court/.test(c)) return 'autre';
   if (/s[ée]rie|feuilleton|sitcom/.test(c)) return 'serie';
-  if (/sport|football|rugby|tennis|cyclisme|basket|formule|handball|boxe|golf|ski|athl[ée]tisme|moto|auto|[ée]quitation|hippisme|natation|volley|combat|mma|catch/.test(c)) return 'sport';
+  if (/sport|football|rugby|tennis|cyclisme|basket|formule|handball|boxe|golf|ski|athl[ée]tisme|moto|auto|[ée]quitation|hippisme|natation|volley|combat|mma|catch|fl[ée]chettes|darts|snooker|billard|championnat|coupe du monde|ligue des champions|jeux olympiques/.test(c)) return 'sport';
   if (/spectacle|concert|humour|one.?man|th[ée][âa]tre|op[ée]ra|ballet|danse|cirque|musique classique|festival/.test(c)) return 'spectacle';
   if (/documentaire|magazine|reportage|d[ée]couverte|histoire|science|nature|voyage|soci[ée]t[ée]/.test(c)) return 'doc';
   if (/divertissement|\bjeux?\b|r[ée]alit[ée]|vari[ée]t[ée]|talk|musique|clip|[ée]mission/.test(c)) return 'divertissement';
+  // Catégorie réduite à un genre de fiction ("Comédie", "Drame"...) : c'est un film
+  if (/com[ée]die|drame|dramatique|thriller|policier|western|horreur|[ée]pouvante|science.?fiction|fantastique|romance|aventure|action|guerre|biopic/.test(c)) return 'film';
+  // Sans catégorie utile : le titre dit parfois clairement que c'est du sport
+  if (/fl[ée]chettes|championnat|coupe du monde|ligue des champions|grand prix|\bmatch\b|snooker|biathlon|ski alpin/i.test(title)) return 'sport';
   // "autre" : gardé pour la grille des chaînes, jamais proposé en suggestion
   return 'autre';
 }
@@ -247,7 +251,7 @@ function parseSource(xml, source, win, channels, films, seenChannel) {
     if (!(start >= win.from && start < win.to) && !upcoming) continue;
     const body = m[2];
     const cats = tags(body, 'category');
-    const kind = kindOf(cats);
+    const kind = kindOf(cats, tag(body, "title") ?? "");
     if (!kind) continue;
     const channelId = attr(m[1], 'channel');
     if (!channelId) continue;

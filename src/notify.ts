@@ -103,9 +103,9 @@ export function icsFor(f: Film, before: number) {
   return [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Ce soir//FR',
+    'PRODID:-//Mimo TV//FR',
     'BEGIN:VEVENT',
-    `UID:${f.id}@ce-soir`,
+    `UID:${f.id}@mimo-tv`,
     `DTSTAMP:${icsDate(new Date().toISOString())}`,
     `DTSTART:${icsDate(f.start)}`,
     `DTEND:${icsDate(stop)}`,

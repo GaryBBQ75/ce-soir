@@ -38,7 +38,8 @@ export function Progress({ film, now, times }: Props) {
         <span className={`progress-line__fill ${p !== null && p < 1 ? 'is-live' : ''}`} style={{ width: `${(p ?? 0) * 100}%` }} />
       </span>
       {times && <span className="progress-line__time">{hhmm(new Date(stop).toISOString())}</span>}
-      <span className={`progress-line__label ${p !== null && p < 1 ? 'is-live' : ''}`}>{label}</span>
+      {/* Avec les heures affichées, « À 22h15 » ferait doublon avec l'heure de début */}
+      {!(times && label.startsWith('À ')) && <span className={`progress-line__label ${p !== null && p < 1 ? 'is-live' : ''}`}>{label}</span>}
     </span>
   );
 }
