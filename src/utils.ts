@@ -145,3 +145,13 @@ export function nextAirings(key: string, keyOf: (t: string) => string, tonight: 
     .map(([channelId, start]) => ({ channelId, start }));
   return [...today, ...later];
 }
+
+/** Ouvert depuis l'app Android (Play Store) : l'app s'annonce par ?app=android, on s'en souvient. */
+export function isAndroidApp() {
+  try {
+    if (new URLSearchParams(location.search).get('app') === 'android') localStorage.setItem('mimo.android', '1');
+    return localStorage.getItem('mimo.android') === '1';
+  } catch {
+    return /[?&]app=android/.test(location.search);
+  }
+}

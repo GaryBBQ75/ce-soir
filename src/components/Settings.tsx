@@ -3,6 +3,7 @@ import { channelReceived as channelOn, topTraits, type Profile } from '../profil
 import { useEffect, useState } from 'react';
 import { Sheet } from './Sheet';
 import { askPermission, notificationsSupported } from '../notify';
+import { isAndroidApp } from '../utils';
 import { availableProviders, type Account, type Provider } from '../account';
 
 interface Props {
@@ -24,7 +25,8 @@ export function Settings({ profile, channels, onChange, onClose, account, onSign
   const tastes = topTraits(profile, 8);
   const [providers, setProviders] = useState<Provider[]>([]);
   useEffect(() => {
-    availableProviders().then(setProviders);
+    // Pas de connexion dans l'app Android (déclaré ainsi à Google Play)
+    if (!isAndroidApp()) availableProviders().then(setProviders);
   }, []);
 
   const toggleBouquet = (b: Bouquet) => {
