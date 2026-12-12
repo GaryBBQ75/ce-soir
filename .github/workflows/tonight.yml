@@ -34,7 +34,7 @@ jobs:
       - run: npm ci
 
       - name: Construire l'app
-        run: npx vite build --base=/${{ github.event.repository.name }}/
+        run: npx vite build --base=/
 
       # Programme + visuels écrits directement dans dist/
       - name: Récupérer le programme du soir

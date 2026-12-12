@@ -4,10 +4,10 @@
 import webpush from 'web-push';
 import http from 'node:http';
 
-const PB_URL = process.env.PB_URL ?? 'https://cesoir-api.57.129.170.196.sslip.io';
+const PB_URL = process.env.PB_URL ?? 'https://mimo-api.garylegrill.com';
 const PUSH_KEY = process.env.PUSH_KEY; // secret partagé avec la règle d'accès PocketBase
 const DATA_URL = process.env.DATA_URL ?? 'https://raw.githubusercontent.com/GaryBBQ75/mimo-tv/data/data/tonight.json';
-const APP_URL = process.env.APP_URL ?? 'https://garybbq75.github.io/mimo-tv/';
+const APP_URL = process.env.APP_URL ?? 'https://mimo-tv.garylegrill.com/';
 
 if (!PUSH_KEY || !process.env.VAPID_PUBLIC || !process.env.VAPID_PRIVATE) {
   console.error('Variables manquantes : PUSH_KEY, VAPID_PUBLIC, VAPID_PRIVATE');

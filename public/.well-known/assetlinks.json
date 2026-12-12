@@ -1,0 +1,13 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.garylegrill.mimotv",
+      "sha256_cert_fingerprints": [
+        "06:32:C7:37:01:3C:28:33:D9:64:26:B1:A3:21:4F:FE:6E:70:07:D1:7A:4A:6F:3E:71:E1:26:19:E2:91:DB:7A",
+        "BB:5D:6F:51:46:9F:6F:4E:CF:96:90:A0:82:9C:38:C8:F4:A7:79:27:C9:3D:05:51:A9:64:12:6C:F5:D4:66:29"
+      ]
+    }
+  }
+]

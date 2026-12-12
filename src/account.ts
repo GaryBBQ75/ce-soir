@@ -2,7 +2,7 @@ import PocketBase from 'pocketbase';
 import type { Profile } from './profile';
 
 /** Serveur de comptes (PocketBase sur Coolify). */
-export const PB_URL = (import.meta.env.VITE_PB_URL as string | undefined) ?? 'https://cesoir-api.57.129.170.196.sslip.io';
+export const PB_URL = (import.meta.env.VITE_PB_URL as string | undefined) ?? 'https://mimo-api.garylegrill.com';
 export const pb = new PocketBase(PB_URL);
 pb.autoCancellation(false);
 
