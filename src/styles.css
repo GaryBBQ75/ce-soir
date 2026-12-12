@@ -437,8 +437,7 @@ button { font: inherit; color: inherit; }
 
 /* Chaînes : en-tête compact (date discrète + icônes) */
 .header--compact { min-height: 40px; }
-.header--compact .icon-btn { width: 40px; height: 40px; }
-.header--compact .header__actions { gap: 6px; }
+
 .header__date { margin: 0; font: 600 14px/1.2 Inter, system-ui, sans-serif; color: var(--muted); }
 .search--inline { flex: 1; min-height: 40px; padding: 0 6px 0 14px; border-radius: 999px; }
 .search__close { width: 30px; height: 30px; border: 0; border-radius: 50%; background: #2a2a30; color: var(--text); display: flex; align-items: center; justify-content: center; cursor: pointer; flex: none; }
@@ -531,3 +530,12 @@ button.airing { cursor: pointer; }
 .theme__chev { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--surface-2); color: var(--muted); font-size: 18px; flex: none; }
 .theme__chev.is-on { background: var(--accent); color: var(--accent-ink); }
 .theme__actions { display: flex; gap: 16px; margin-bottom: 10px; }
+
+/* Icônes du haut : même taille sur toutes les pages */
+.header .icon-btn { width: 42px; height: 42px; }
+.header .icon-btn svg { width: 20px; height: 20px; }
+.header .icon-btn--avatar img { width: 100%; height: 100%; }
+/* Tuiles de chaînes : numéro et coche au-dessus du logo */
+.ctile { padding-top: 22px; }
+.ctile__num { top: 5px; left: 8px; }
+.ctile.is-on::after { top: 4px; right: 8px; }
