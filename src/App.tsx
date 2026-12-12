@@ -11,7 +11,7 @@ import { ChannelLogo } from './components/ChannelLogo';
 import { KindFilter, matchesFilter } from './components/KindFilter';
 import { ChannelSheet } from './components/ChannelSheet';
 import { CsaBadge, RatingPill } from './components/Badges';
-import { assetUrl, dayLabel, defaultWhen, durationLabel, hhmm, isOn, loadTonight, nextAirings, refTime, stopOf, todayLabel, type When } from './utils';
+import { assetUrl, dayLabel, isAndroidApp, defaultWhen, durationLabel, hhmm, isOn, loadTonight, nextAirings, refTime, stopOf, todayLabel, type When } from './utils';
 import { FavoritesSheet } from './components/FavoritesSheet';
 import { schedulePushSync } from './push';
 import { popularTonight, shareLike } from './social';
@@ -179,6 +179,7 @@ export default function App() {
   // Les fonctions partagées (à deux, populaire) ne s'affichent que si le serveur répond
   const [online, setOnline] = useState(false);
   useEffect(() => {
+    if (isAndroidApp()) return; // pas déclaré à Google pour l'instant
     const ctrl = new AbortController();
     const t = setTimeout(() => ctrl.abort(), 4000);
     fetch(`${PB_URL}/api/health`, { signal: ctrl.signal })
