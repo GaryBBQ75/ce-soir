@@ -16,7 +16,7 @@ import { FavoritesSheet } from './components/FavoritesSheet';
 import { schedulePushSync } from './push';
 import { popularTonight, shareLike } from './social';
 import { DuoSheet } from './components/DuoSheet';
-import { currentAccount, deleteAccount, pullProfile, schedulePush, signIn, signOut, type Account, type Provider } from './account';
+import { PB_URL, currentAccount, deleteAccount, pullProfile, schedulePush, signIn, signOut, type Account, type Provider } from './account';
 
 type Tab = 'pourtoi' | 'chaines';
 
@@ -176,14 +176,25 @@ export default function App() {
 
   const ranked = useMemo(() => rank(profile, candidates, seed), [profile, candidates, seed]);
 
+  // Les fonctions partagées (à deux, populaire) ne s'affichent que si le serveur répond
+  const [online, setOnline] = useState(false);
+  useEffect(() => {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 4000);
+    fetch(`${PB_URL}/api/health`, { signal: ctrl.signal })
+      .then((r) => setOnline(r.ok))
+      .catch(() => setOnline(false))
+      .finally(() => clearTimeout(t));
+  }, []);
+
   // Populaire ce soir : J'aime de tous les utilisateurs (anonymes), rafraîchis toutes les 5 min
   useEffect(() => {
-    if (!tonight) return;
+    if (!tonight || !online) return;
     const load = () => popularTonight(tonight.date).then(setPopular);
     load();
     const t = setInterval(load, 5 * 60_000);
     return () => clearInterval(t);
-  }, [tonight]);
+  }, [tonight, online]);
   const popularNow = useMemo(
     () =>
       inSlot
@@ -422,7 +433,7 @@ export default function App() {
             </section>
           )}
 
-          <button className="duo-cta" onClick={() => setDuo({ room: null })}>
+          {online && <button className="duo-cta" onClick={() => setDuo({ room: null })}>
             <span className="duo-cta__icon" aria-hidden="true">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="9" cy="8" r="3.2" /><circle cx="16.5" cy="9" r="2.6" /><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5M14.5 14.3c.6-.2 1.3-.3 2-.3 2.3 0 4 1.5 4.5 4.3" /></svg>
             </span>
@@ -430,7 +441,7 @@ export default function App() {
               <strong>Vous êtes deux ?</strong>
               <span className="muted small">Chacun dit oui ou non, l'app trouve ce qui vous plaît à tous les deux.</span>
             </span>
-          </button>
+          </button>}
 
           {popularNow.length > 0 && (
             <section className="stack-sm">
