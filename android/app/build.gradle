@@ -8,7 +8,7 @@ def twa = [
     // Adresse du site que l'app ouvre. Changeable à la fabrication : -PtwaHost=mon-domaine.fr
     hostName      : (project.findProperty('twaHost') ?: 'garybbq75.github.io').toString(),
     // Chemin de l'app sur le site (vide si l'app est à la racine d'un domaine à elle)
-    path          : (project.findProperty('twaPath') ?: '/ce-soir').toString(),
+    path          : (project.findProperty('twaPath') ?: '/mimo-tv').toString(),
     name          : 'Mimo TV',
     versionCode   : (project.findProperty('twaVersionCode') ?: '1').toString().toInteger(),
     versionName   : (project.findProperty('twaVersionName') ?: '1.0.0').toString(),
