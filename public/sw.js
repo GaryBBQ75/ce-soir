@@ -20,10 +20,10 @@ self.addEventListener('push', (event) => {
   try {
     data = event.data ? event.data.json() : {};
   } catch {
-    data = { title: "Y'a quoi ce soir", body: event.data ? event.data.text() : '' };
+    data = { title: "Mimo TV", body: event.data ? event.data.text() : '' };
   }
   event.waitUntil(
-    self.registration.showNotification(data.title || "Y'a quoi ce soir", {
+    self.registration.showNotification(data.title || "Mimo TV", {
       body: data.body || '',
       tag: data.tag,
       icon: 'icon-192.png',

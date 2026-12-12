@@ -1,4 +1,4 @@
-// Service de notifications « Y'a quoi ce soir » (tourne sur Coolify).
+// Service de notifications « Mimo TV » (tourne sur Coolify).
 // Chaque minute : lit le programme du jour et les abonnements PocketBase,
 // et envoie les notifications dues (rappels, émissions suivies, films qui repassent).
 import webpush from 'web-push';

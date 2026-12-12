@@ -54,7 +54,7 @@ export function DuoSheet({ roomId, day, suggestions, films, channels, onOpen, on
 
   const share = async () => {
     try {
-      if (navigator.share) await navigator.share({ title: "Y'a quoi ce soir ?", text: 'On choisit ensemble ce soir ?', url: link });
+      if (navigator.share) await navigator.share({ title: "Mimo TV", text: 'On choisit ensemble ce soir ?', url: link });
       else {
         await navigator.clipboard.writeText(link);
         setCopied(true);

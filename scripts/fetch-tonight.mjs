@@ -15,7 +15,11 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT_DIR = resolve(ROOT, process.env.OUT_DIR ?? 'public');
-const OUT = resolve(OUT_DIR, 'data/tonight.json');
+// DAY_OFFSET=1 prépare le programme de demain (data/demain.json), pour qu'il n'y ait jamais de trou
+const DAY_OFFSET = +(process.env.DAY_OFFSET ?? 0);
+const OUT = resolve(OUT_DIR, `data/${DAY_OFFSET ? 'demain' : 'tonight'}.json`);
+// Visuels partagés entre les deux fichiers : on ne vide les dossiers qu'au premier passage
+const KEEP_ASSETS = DAY_OFFSET > 0;
 const POSTERS_DIR = resolve(OUT_DIR, 'posters');
 
 // Ordre important : une chaîne déjà vue dans un bouquet précédent garde ce bouquet.
@@ -64,9 +68,9 @@ function parisOffset(date) {
 function tonightWindow(now = new Date()) {
   // Entre minuit et 4h, on est encore "ce soir" : on prend la journée de la veille
   const hour = +new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Paris', hour: '2-digit', hourCycle: 'h23' }).format(now);
-  const ref = hour < 4 ? new Date(now.getTime() - 5 * 3600_000) : now;
+  const ref = new Date((hour < 4 ? now.getTime() - 5 * 3600_000 : now.getTime()) + DAY_OFFSET * 86400_000);
   const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(ref); // YYYY-MM-DD
-  const off = parisOffset(now);
+  const off = parisOffset(ref);
   const from = Date.parse(`${day}T06:00:00${off}`);
   const to = from + 20 * 3600_000; // jusqu'à 2h du matin
   const primeStart = Date.parse(`${day}T20:30:00${off}`);
@@ -495,7 +499,7 @@ async function downloadLogos(channelList) {
     return channelList;
   }
   const dir = resolve(OUT_DIR, 'logos');
-  if (existsSync(dir)) rmSync(dir, { recursive: true });
+  if (!KEEP_ASSETS && existsSync(dir)) rmSync(dir, { recursive: true });
   mkdirSync(dir, { recursive: true });
   const queue = [...channelList];
   const worker = async () => {
@@ -521,7 +525,7 @@ async function downloadPosters(list) {
     console.warn('sharp absent : visuels laissés en lien direct');
     return list;
   }
-  if (existsSync(POSTERS_DIR)) rmSync(POSTERS_DIR, { recursive: true });
+  if (!KEEP_ASSETS && existsSync(POSTERS_DIR)) rmSync(POSTERS_DIR, { recursive: true });
   mkdirSync(POSTERS_DIR, { recursive: true });
   const cache = new Map();
   let ok = 0;

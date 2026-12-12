@@ -42,10 +42,29 @@ export function todayLabel() {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
+/** Jour de programme à Paris : jusqu'à 4h du matin, on est encore « ce soir » de la veille. */
+export function tvDay(now = Date.now()) {
+  const hour = +new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Paris', hour: '2-digit', hourCycle: 'h23' }).format(now);
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(hour < 4 ? now - 5 * 3600_000 : now);
+}
+
 export async function loadTonight(): Promise<Tonight> {
-  const res = await fetch(`${import.meta.env.BASE_URL}data/tonight.json`, { cache: 'no-cache' });
-  if (!res.ok) throw new Error(`tonight.json introuvable (${res.status})`);
-  const data = (await res.json()) as Tonight;
+  const get = async (name: string) => {
+    const res = await fetch(`${import.meta.env.BASE_URL}data/${name}.json`, { cache: 'no-cache' });
+    if (!res.ok) throw new Error(`${name}.json introuvable (${res.status})`);
+    return (await res.json()) as Tonight;
+  };
+  let data = await get('tonight');
+  // Pas de trou : si le programme du jour n'est pas encore à jour, on prend celui préparé la veille pour aujourd'hui
+  const day = tvDay();
+  if (data.date < day) {
+    try {
+      const next = await get('demain');
+      if (next.date <= day && next.date > data.date) data = next;
+    } catch {
+      /* on garde ce qu'on a */
+    }
+  }
   // Compatibilité avec les anciens fichiers (films seulement, sans liste de chaînes)
   const films = data.films.map((f) => ({ ...f, title: f.title.replace(/\s*\*\d{4}$/, ''), kind: f.kind ?? 'film', genres: f.genres ?? [], directors: f.directors ?? [], cast: f.cast ?? [] }));
   const channels =

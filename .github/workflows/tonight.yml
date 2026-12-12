@@ -2,7 +2,9 @@ name: Programme du soir et mise en ligne
 
 on:
   schedule:
-    # 6h pour la journée, puis 12h, 15h et 19h pour les changements de dernière minute (heure de Paris)
+    # 4h30 pour la nouvelle journée, 6h, puis 12h, 15h et 19h pour les changements de dernière minute (heure de Paris)
+    # Le programme de demain est aussi préparé à chaque passage : même si GitHub saute un passage, pas de trou
+    - cron: '37 3 * * *'
     - cron: '7 5 * * *'
     - cron: '7 11 * * *'
     - cron: '7 14 * * *'
@@ -41,6 +43,16 @@ jobs:
         run: node scripts/fetch-tonight.mjs
         env:
           OUT_DIR: dist
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+          OMDB_API_KEY: ${{ secrets.OMDB_API_KEY }}
+
+      - name: Préparer le programme de demain
+        if: steps.fetch.outcome == 'success'
+        continue-on-error: true
+        run: node scripts/fetch-tonight.mjs
+        env:
+          OUT_DIR: dist
+          DAY_OFFSET: 1
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
           OMDB_API_KEY: ${{ secrets.OMDB_API_KEY }}
 
