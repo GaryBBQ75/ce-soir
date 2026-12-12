@@ -43,7 +43,8 @@ function bouquetOf(id, name, source) {
 
   if (source === 'tnt' && !/canal|plan[eè]te|paris ?premi/i.test(s)) return 'tnt';
   if (/canal\s?\+|canalplus/i.test(s) && !/kids/i.test(s)) return 'canal';
-  if (/cin[ée]\s?\+|cineplus|\bocs\b|tcm|paramount|^\S+ action$|\baction\b|cin[ée] western|drive ?in/i.test(s)) return 'cinema';
+  if (/cin[ée]\s?\+|cineplus|\bocs\b/i.test(s)) return 'cineplus';
+  if (/tcm|paramount|^\S+ action$|\baction\b|cin[ée] western|drive ?in/i.test(s)) return 'cinema';
   if (/bein|rmc ?sport(?! ?talk)|eurosport|dazn|ligue 1\+|golf\+|equidia|sport\+|automoto|motorvision|infosport|fight ?sports|sport en france|olympia|chaine evenement|evenements sports/i.test(s)) return 'sport';
   if (/disney|nickelodeon|nicktoons|cartoon|boomerang|canal ?j\b|tiji|piwi|t[ée]l[ée]toon|dreamworks|baby ?tv|cartoonito|pitchoun|canal\+ ?kids|mangas|gulli/i.test(s)) return 'jeunesse';
   if (/discovery|investigation|national geographic|natgeo|ushua|histoire|science ?(et|&) ?vie|esprit ?sorcier|museum|plan[eè]te|rmc ?(myst|wow|mecanic|alerte|j'irai|decouverte)|grands reportages|france ?tv ?docs|animaux|chasse|seasons|trek|nautical|cheval|dog ?& ?cat|crime district|my ?zen|souvenirs|\bina\b|tlc|maritima|bbc earth/i.test(s)) return 'decouverte';

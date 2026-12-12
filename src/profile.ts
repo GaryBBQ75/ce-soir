@@ -10,6 +10,8 @@ export interface Profile {
   version: 1;
   /** Bouquets reçus. Par défaut : la TNT du pays. */
   bouquets: Bouquet[];
+  /** Ciné+ OCS séparé du cinéma (décembre 2026) : déjà repris dans ce profil */
+  migCineplus?: boolean;
   /** Chaînes retirées, même si leur bouquet est actif */
   excluded: Record<string, true>;
   /** Chaînes ajoutées une par une, hors bouquet actif */
@@ -70,7 +72,14 @@ export function loadProfile(): Profile {
     const raw = localStorage.getItem(KEY);
     if (!raw) return emptyProfile();
     const p = JSON.parse(raw) as Profile;
-    return p.version === 1 ? { ...emptyProfile(), ...p } : emptyProfile();
+    if (p.version !== 1) return emptyProfile();
+    const out = { ...emptyProfile(), ...p };
+    if (!out.migCineplus) {
+      // Ciné+ et OCS avaient leur place dans « Cinéma » : qui l'avait activé les garde
+      if (out.bouquets.includes('cinema') && !out.bouquets.includes('cineplus')) out.bouquets = [...out.bouquets, 'cineplus'];
+      out.migCineplus = true;
+    }
+    return out;
   } catch {
     return emptyProfile();
   }

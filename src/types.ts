@@ -1,4 +1,4 @@
-export type Bouquet = 'tnt' | 'canal' | 'cinema' | 'sport' | 'decouverte' | 'series' | 'jeunesse' | 'musique' | 'info' | 'lifestyle' | 'box';
+export type Bouquet = 'tnt' | 'canal' | 'cineplus' | 'cinema' | 'sport' | 'decouverte' | 'series' | 'jeunesse' | 'musique' | 'info' | 'lifestyle' | 'box';
 
 /**
  * Bouquets et thèmes. TNT, Canal+ et Ciné+ OCS sont de vrais bouquets ;
@@ -6,8 +6,9 @@ export type Bouquet = 'tnt' | 'canal' | 'cinema' | 'sport' | 'decouverte' | 'ser
  */
 export const BOUQUETS: { id: Bouquet; label: string; hint: string }[] = [
   { id: 'tnt', label: 'TNT gratuite', hint: 'TF1, France 2, M6, Arte, W9, TMC, RMC Découverte…' },
-  { id: 'canal', label: 'Canal+', hint: 'Canal+, Cinéma(s), Séries, Docs, Foot, Box Office…' },
-  { id: 'cinema', label: 'Cinéma', hint: 'Ciné+, OCS, TCM, Action, Ciné Western…' },
+  { id: 'canal', label: 'Canal+', hint: 'Canal+, Cinéma, Séries, Docs, Sport, Foot, Box Office…' },
+  { id: 'cineplus', label: 'Ciné+ OCS', hint: 'Option cinéma de Canal+ : Ciné+ Frisson, Émotion, Family, Classic, OCS…' },
+  { id: 'cinema', label: 'Autres chaînes cinéma', hint: 'TCM, Action, Paramount, Ciné Western…' },
   { id: 'sport', label: 'Sport', hint: 'beIN Sports, RMC Sport, Eurosport, DAZN, Equidia…' },
   { id: 'decouverte', label: 'Découverte', hint: 'Discovery, National Geographic, Planète+, Histoire, Ushuaïa, RMC Mystère…' },
   { id: 'series', label: 'Séries & divertissement', hint: 'Paris Première, Téva, RTL9, 13e Rue, Syfy, Warner TV, Comédie+…' },
