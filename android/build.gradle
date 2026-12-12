@@ -1,0 +1,5 @@
+// Mimo TV pour Android : une enveloppe très fine qui ouvre l'app en ligne en plein écran, sans barre d'adresse
+// (Trusted Web Activity). Tout le reste est l'app web.
+plugins {
+    id 'com.android.application' version '8.11.1' apply false
+}
