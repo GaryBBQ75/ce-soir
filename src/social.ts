@@ -1,6 +1,6 @@
 import { pb } from './account';
 
-/** Identifiant anonyme de ce téléphone (pour les votes à deux et les J'aime comptés une seule fois). */
+/** Identifiant anonyme de cet appareil (pour les votes à deux et les J'aime comptés une seule fois). */
 export function deviceId(): string {
   const K = 'ce-soir.device.v1';
   try {

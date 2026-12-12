@@ -62,7 +62,7 @@ export function Settings({ profile, channels, onChange, onClose, account, provid
                 </span>
               </div>
               <button className="link" onClick={() => (signOutArmed ? (setSignOutArmed(false), onSignOut()) : setSignOutArmed(true))}>
-                {signOutArmed ? 'Confirmer : se déconnecter de ce téléphone ?' : 'Se déconnecter'}
+                {signOutArmed ? 'Confirmer : se déconnecter de cet appareil ?' : 'Se déconnecter'}
               </button>
             </>
           ) : (
