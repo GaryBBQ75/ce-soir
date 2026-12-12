@@ -11,12 +11,12 @@ import { ChannelLogo } from './components/ChannelLogo';
 import { KindFilter, matchesFilter } from './components/KindFilter';
 import { ChannelSheet } from './components/ChannelSheet';
 import { CsaBadge, RatingPill } from './components/Badges';
-import { assetUrl, dayLabel, isAndroidApp, defaultWhen, durationLabel, hhmm, isOn, loadTonight, nextAirings, refTime, stopOf, todayLabel, type When } from './utils';
+import { assetUrl, dayLabel, defaultWhen, durationLabel, hhmm, isOn, loadTonight, nextAirings, refTime, stopOf, todayLabel, type When } from './utils';
 import { FavoritesSheet } from './components/FavoritesSheet';
 import { schedulePushSync } from './push';
 import { popularTonight, shareLike } from './social';
 import { DuoSheet } from './components/DuoSheet';
-import { PB_URL, currentAccount, deleteAccount, pullProfile, schedulePush, signIn, signOut, type Account, type Provider } from './account';
+import { PB_URL, availableProviders, currentAccount, deleteAccount, finishSignIn, pullProfile, schedulePush, startSignIn, signOut, type Account, type Provider } from './account';
 
 type Tab = 'pourtoi' | 'chaines';
 
@@ -113,6 +113,29 @@ export default function App() {
 
   // Compte : au démarrage, récupère les goûts enregistrés sur le compte
   const [account, setAccount] = useState<Account | null>(() => currentAccount());
+  const [providers, setProviders] = useState<Provider[]>([]);
+  const [signingIn, setSigningIn] = useState(false);
+  useEffect(() => {
+    availableProviders().then(setProviders);
+    // Retour de Google après « Continuer avec Google »
+    finishSignIn()
+      .then((a) => {
+        if (!a) return;
+        setAccount(a);
+        flash(`Bienvenue ${a.name.split(' ')[0]} : tes goûts te suivent partout`);
+      })
+      .catch(() => flash('Connexion annulée'));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const signIn = async (prov: Provider) => {
+    setSigningIn(true);
+    try {
+      await startSignIn(prov); // la page part chez Google, puis revient
+    } catch {
+      setSigningIn(false);
+      flash('Connexion impossible pour le moment');
+    }
+  };
   useEffect(() => {
     if (!account) return;
     pullProfile(profile)
@@ -179,7 +202,6 @@ export default function App() {
   // Les fonctions partagées (à deux, populaire) ne s'affichent que si le serveur répond
   const [online, setOnline] = useState(false);
   useEffect(() => {
-    if (isAndroidApp()) return; // pas déclaré à Google pour l'instant
     const ctrl = new AbortController();
     const t = setTimeout(() => ctrl.abort(), 4000);
     fetch(`${PB_URL}/api/health`, { signal: ctrl.signal })
@@ -314,13 +336,15 @@ export default function App() {
             <path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" />
           </svg>
         </button>
-        <button className="icon-btn" aria-label="Mes chaînes et réglages" onClick={() => setSettings(true)}>
+        <button className={`icon-btn ${account?.avatar ? 'icon-btn--avatar' : ''}`} aria-label="Mes chaînes et réglages" onClick={() => setSettings(true)}>
+          {account?.avatar ? <img src={account.avatar} alt="" referrerPolicy="no-referrer" /> : (
           <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12" />
             <circle cx="16" cy="6" r="2" />
             <circle cx="10" cy="12" r="2" />
             <circle cx="18" cy="18" r="2" />
           </svg>
+          )}
         </button>
         </>}
         </div>
@@ -386,6 +410,23 @@ export default function App() {
             <div className="notice">
               <p>Rien de ce type sur tes chaînes à ce moment-là.</p>
               <button className="link" onClick={() => setSettings(true)}>Ajouter des chaînes</button>
+            </div>
+          )}
+
+          {/* Après quelques réactions : proposer de garder ses goûts avec un compte */}
+          {!account && providers.includes('google') && profile.hintDismissed && !profile.accountInviteDismissed &&
+            (profile.signals >= 3 || Object.keys(profile.favorites).length > 0 || Object.keys(profile.followed).length > 0) && (
+            <div className="invite">
+              <div className="invite__text">
+                <strong>Ne perds pas tes goûts</strong>
+                <span className="muted small">Connecte-toi pour retrouver tes favorites, suivis et alertes sur tous tes appareils.</span>
+              </div>
+              <div className="invite__actions">
+                <button className="btn btn--google btn--small" disabled={signingIn} onClick={() => signIn('google')}>
+                  {signingIn ? 'Connexion…' : 'Continuer avec Google'}
+                </button>
+                <button className="link" onClick={() => update({ ...profile, accountInviteDismissed: true })}>Plus tard</button>
+              </div>
             </div>
           )}
 
@@ -597,15 +638,9 @@ export default function App() {
           onChange={update}
           onClose={() => setSettings(false)}
           account={account}
-          onSignIn={async (prov: Provider) => {
-            try {
-              const a = await signIn(prov);
-              setAccount(a);
-              flash('Connecté : tes goûts te suivent partout');
-            } catch {
-              flash('Connexion impossible pour le moment');
-            }
-          }}
+          providers={providers}
+          signingIn={signingIn}
+          onSignIn={signIn}
           onSignOut={() => {
             signOut();
             setAccount(null);

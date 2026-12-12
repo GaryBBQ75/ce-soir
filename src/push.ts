@@ -1,6 +1,5 @@
 import { pb } from './account';
 import type { Profile } from './profile';
-import { isAndroidApp } from './utils';
 
 /** Clé publique VAPID du service de notifications (la clé privée reste sur le serveur). */
 const VAPID_PUBLIC = (import.meta.env.VITE_VAPID_PUBLIC as string | undefined) ??
@@ -50,8 +49,7 @@ function payload(p: Profile) {
 
 /** Abonne ce téléphone aux notifications serveur (ou met à jour ce qu'il suit). */
 export async function syncPush(p: Profile) {
-  // App Android : rien n'est envoyé au serveur tant que ce n'est pas déclaré à Google (sécurité des données)
-  if (isAndroidApp() || !pushSupported() || Notification.permission !== 'granted' || !p.notifyEnabled) return;
+  if (!pushSupported() || Notification.permission !== 'granted' || !p.notifyEnabled) return;
   const reg = await navigator.serviceWorker.ready;
   let sub = await reg.pushManager.getSubscription();
   if (!sub) {

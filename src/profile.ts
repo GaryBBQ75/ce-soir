@@ -15,6 +15,8 @@ export interface Profile {
   /** Chaînes ajoutées une par une, hors bouquet actif */
   added: Record<string, true>;
   hintDismissed: boolean;
+  /** Invitation à se connecter (pour garder ses goûts) déjà écartée */
+  accountInviteDismissed?: boolean;
   /** Chaînes favorites : 2e niveau au-dessus des chaînes reçues */
   favorites: Record<string, true>;
   /** Ce que l'app montre : toutes mes chaînes, ou seulement mes favorites */
