@@ -42,6 +42,7 @@ jobs:
           KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
           if [ -n "$KS" ]; then
+            echo "Longueur du secret : $(printf %s "$KS" | tr -d " \n\r\t" | wc -c) caractères (attendu : 3488)"
             printf %s "$KS" | tr -d " \n\r\t" | base64 -d > "$RUNNER_TEMP/release.keystore"
             echo "Taille de la clé : $(wc -c < "$RUNNER_TEMP/release.keystore") octets (attendu : 2616)"
             echo "ok=true" >> "$GITHUB_OUTPUT"
