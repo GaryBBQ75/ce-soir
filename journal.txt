@@ -1,5 +1,5 @@
-Adresse du site : garybbq75.github.io
-Version : 1.0.7 (code 7)
+Adresse du site : mimo-tv.garylegrill.com
+Version : 1.0.8 (code 8)
 Signature : true
 Kit Android : /usr/local/lib/android/sdk
 /usr/local/lib/android/sdk/build-tools: 34.0.0 35.0.0 35.0.1 36.0.0 36.1.0 37.0.0  /usr/local/lib/android/sdk/platforms: android-34 android-34-ext10 android-34-ext11 android-34-ext12 android-34-ext8 android-35 android-35-ext14 android-35-ext15 android-36 android-36-ext18 android-36-ext19 android-36.1 android-37.0 android-37.1 android-37.2 android-37.2-beta1 android-37.2-beta2 android-37.2-beta3 
@@ -12,45 +12,45 @@ Daemon will be stopped at the end of the build
 > Task :app:generateReleaseResources
 > Task :app:createReleaseCompatibleScreenManifests
 > Task :app:extractDeepLinksRelease
-> Task :app:mergeReleaseResources
 > Task :app:processReleaseMainManifest
+> Task :app:mergeReleaseResources
 > Task :app:processReleaseManifest
 > Task :app:processApplicationManifestReleaseForBundle
 > Task :app:checkReleaseAarMetadata
 > Task :app:packageReleaseResources
-> Task :app:extractReleaseVersionControlInfo
 > Task :app:parseReleaseLocalResources
-> Task :app:desugarReleaseFileDependencies
-> Task :app:processReleaseManifestForPackage
-> Task :app:javaPreCompileRelease
+> Task :app:extractReleaseVersionControlInfo
 > Task :app:checkReleaseDuplicateClasses
+> Task :app:javaPreCompileRelease
+> Task :app:desugarReleaseFileDependencies
 > Task :app:mergeReleaseStartupProfile
-> Task :app:processReleaseResources
-> Task :app:compileReleaseJavaWithJavac NO-SOURCE
-> Task :app:dexBuilderRelease
 > Task :app:mergeReleaseShaders
 > Task :app:compileReleaseShaders NO-SOURCE
 > Task :app:generateReleaseAssets UP-TO-DATE
-> Task :app:bundleReleaseResources
 > Task :app:mergeReleaseAssets
 > Task :app:processReleaseJavaRes NO-SOURCE
-> Task :app:mergeReleaseGlobalSynthetics
 > Task :app:mergeReleaseJniLibFolders
 > Task :app:mergeReleaseNativeLibs NO-SOURCE
+> Task :app:processReleaseManifestForPackage
 > Task :app:stripReleaseDebugSymbols NO-SOURCE
 > Task :app:writeReleaseAppMetadata
 > Task :app:mergeReleaseArtProfile
+> Task :app:mergeReleaseJavaResource
+> Task :app:processReleaseResources
 > Task :app:collectReleaseDependencies
+> Task :app:compileReleaseJavaWithJavac NO-SOURCE
+> Task :app:bundleReleaseResources
+> Task :app:dexBuilderRelease
+> Task :app:mergeReleaseGlobalSynthetics
 > Task :app:configureReleaseDependencies
 > Task :app:extractReleaseNativeSymbolTables NO-SOURCE
 > Task :app:validateSigningRelease
-> Task :app:parseReleaseIntegrityConfig
 > Task :app:mergeReleaseNativeDebugMetadata NO-SOURCE
+> Task :app:parseReleaseIntegrityConfig
 > Task :app:compressReleaseAssets
 > Task :app:sdkReleaseDependencyData
-> Task :app:optimizeReleaseResources
 > Task :app:writeReleaseSigningConfigVersions
-> Task :app:mergeReleaseJavaResource
+> Task :app:optimizeReleaseResources
 > Task :app:mergeExtDexRelease
 > Task :app:mergeDexRelease
 > Task :app:buildReleasePreBundle
@@ -63,7 +63,7 @@ Daemon will be stopped at the end of the build
 > Task :app:produceReleaseBundleIdeListingFile
 > Task :app:createReleaseBundleListingFileRedirect
 > Task :app:bundleRelease
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1797084725497.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1797089237403.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/mimo-tv/mimo-tv/android/build/reports/problems/problems-report.html
 
@@ -73,18 +73,18 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/8.13/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 44s
+BUILD SUCCESSFUL in 18s
 46 actionable tasks: 46 executed
 
 ===== Étapes =====
 java=success gradle=success cle=success (signature true) fabrication=success
 
 ===== Fichiers produits =====
--rw-r--r-- 1 runner runner 3601346 Dec 12 14:12 android/app/build/outputs/bundle/release/app-release.aab
--rw-r--r-- 1 runner runner 3729149 Dec 12 14:12 android/app/build/outputs/apk/release/app-release.apk
+-rw-r--r-- 1 runner runner 3601337 Dec 12 15:27 android/app/build/outputs/bundle/release/app-release.aab
+-rw-r--r-- 1 runner runner 3729137 Dec 12 15:27 android/app/build/outputs/apk/release/app-release.apk
 
 ===== Contenu de l'APK =====
-package: name='com.garylegrill.mimotv' versionCode='7' versionName='1.0.7' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+package: name='com.garylegrill.mimotv' versionCode='8' versionName='1.0.8' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
 minSdkVersion:'24'
 targetSdkVersion:'36'
 uses-permission: name='android.permission.POST_NOTIFICATIONS'
